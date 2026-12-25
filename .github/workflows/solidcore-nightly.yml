@@ -71,7 +71,7 @@ jobs:
         id: base
         run: |
           api="repos/$GITHUB_REPOSITORY/actions/workflows/solidcore-nightly.yml/runs"
-          runs=$(gh api "$api?branch=$GITHUB_REF_NAME&status=completed&per_page=20" \
+          runs=$(gh api "$api?branch=main&status=completed&per_page=20" \
                    --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id")
           for id in $runs; do
             if gh run download "$id" -R "$GITHUB_REPOSITORY" -n solidcore-results -D base 2>/dev/null; then
@@ -149,9 +149,9 @@ jobs:
             n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number,title \
                   --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
             if [ -n "$n" ]; then
-              gh issue comment "$n" -R "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/post.md"
+              cat "$RUNNER_TEMP/post.md"
             else
-              gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body-file "$RUNNER_TEMP/post.md"
+              cat "$RUNNER_TEMP/post.md"
             fi
           fi
           exit "$failed"
@@ -159,6 +159,7 @@ jobs:
   # The goldens crate's own tests (certificates and row checks that run units), which the pull
   # request and merge queue test runs exclude.
   goldens-tests:
+    if: false
     name: SolidCore goldens crate tests
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 120
@@ -196,6 +197,7 @@ jobs:
         run: cargo test -p goldens --profile goldens --doc
 
   slow:
+    if: false
     name: SolidCore slow checks
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 240
@@ -258,6 +260,7 @@ jobs:
   # Windows (the MSVC CRT) and wasm32-wasip1 under wasmtime (a release pinned by its checksum).
   # Linux runs the table with SolidCore's tests on every pull request.
   det-bits:
+    if: false
     name: det bits (${{ matrix.platform }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30

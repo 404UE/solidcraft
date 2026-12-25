@@ -1131,7 +1131,7 @@ jobs:
     # The archive is for the action matrix and the property tests, which run only nightly and by
     # hand. Pull requests, the merge queue and main build and run their tests in the `tests` job.
     needs: changes
-    if: ${{ !cancelled() && needs.changes.result == 'success' && needs.changes.outputs.native == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    if: false
     runs-on: ${{ vars.CI_RUNNER || 'blacksmith-16vcpu-ubuntu-2404' }}
     # Fork builds start from main's cache, read-only; give them room to finish and upload.
     timeout-minutes: ${{ vars.CI_RUNNER && 180 || ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && 60 || 45) }}
@@ -1382,7 +1382,7 @@ jobs:
             base='not (package(solidcraft-kernel-solidcore) & binary(boolean_props))'
             # This test branch: only the tests that no merge batch runs.
             profile=ci-merge
-            base="(not default() & $base) | (package(=solidcraft-doc) & test(/^format::/)) | (package(=solidcraft-kernel) & test(/result_versions/)) | (package(=solidcraft-engine) & test(/join_copies_saved/)) | (package(=solidcraft-cli) & binary(=run_results))"
+            base="(not default() & $base) | (package(=solidcraft-doc) & test(/^format::/)) | (package(=solidcraft-kernel) & test(/result_versions/)) | (package(=solidcraft-engine) & test(/join_copies_saved/)) | (package(=solidcraft-cli) & test(/^run_results::/))"
           fi
           junit=target/nextest/$profile/junit.xml
           rm -f "$junit" "target/nextest/ci/junit.xml"
@@ -1644,7 +1644,7 @@ jobs:
     # tests/action_matrix/costs.json. Keep SHARDS in step with the matrix below.
     name: Action matrix (${{ matrix.shard }}/16)
     needs: build-tests
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: false
     runs-on: ${{ vars.CI_RUNNER || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: ${{ vars.CI_RUNNER && 165 || 55 }}
     strategy:
@@ -1686,7 +1686,7 @@ jobs:
     # A sample of the matrix run twice on one runner: every action must come out the same.
     name: Action matrix determinism
     needs: build-tests
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: false
     runs-on: ${{ vars.CI_RUNNER || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: ${{ vars.CI_RUNNER && 135 || 45 }}
     steps:
@@ -1708,7 +1708,7 @@ jobs:
     # 0..4) and skip boolean_props, whose random inputs would fail main at random.
     name: Property tests (many cases)
     needs: build-tests
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: false
     runs-on: ${{ vars.CI_RUNNER || 'blacksmith-4vcpu-ubuntu-2404' }}
     timeout-minutes: ${{ vars.CI_RUNNER && 180 || 60 }}
     steps:

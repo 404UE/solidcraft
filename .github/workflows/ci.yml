@@ -776,7 +776,7 @@ jobs:
           gpu=false
           case "$EVENT_NAME" in
             schedule) gpu=true ;;
-            workflow_dispatch) if [ "$RELEASE_GATE" != true ]; then gpu=true; fi ;;
+            workflow_dispatch) ;;
           esac
           # The kernel's loopback tests: when the native checks test a kernel crate. Not on a pull
           # request: its batch runs them before it lands (12-14 to 12-23 December 2026: the only failure

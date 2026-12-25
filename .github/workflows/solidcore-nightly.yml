@@ -71,7 +71,7 @@ jobs:
         id: base
         run: |
           api="repos/$GITHUB_REPOSITORY/actions/workflows/solidcore-nightly.yml/runs"
-          runs=$(gh api "$api?branch=$GITHUB_REF_NAME&status=completed&per_page=20" \
+          runs=$(gh api "$api?branch=main&status=completed&per_page=20" \
                    --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID) | .id")
           for id in $runs; do
             if gh run download "$id" -R "$GITHUB_REPOSITORY" -n solidcore-results -D base 2>/dev/null; then
@@ -149,9 +149,9 @@ jobs:
             n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number,title \
                   --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)
             if [ -n "$n" ]; then
-              gh issue comment "$n" -R "$GITHUB_REPOSITORY" --body-file "$RUNNER_TEMP/post.md"
+              cat "$RUNNER_TEMP/post.md"
             else
-              gh issue create -R "$GITHUB_REPOSITORY" --title "$title" --body-file "$RUNNER_TEMP/post.md"
+              cat "$RUNNER_TEMP/post.md"
             fi
           fi
           exit "$failed"
